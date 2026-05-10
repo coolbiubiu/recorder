@@ -1,0 +1,23 @@
+[package]
+name = "lite-record"
+version = "0.1.0"
+edition = "2021"
+description = "跨平台轻量录音工具，支持麦克风/系统声音/混合录制"
+license = "MIT"
+
+[dependencies]
+# 音频采集
+cpal = "0.15"
+# GUI 框架
+egui = "0.22"
+eframe = "0.22"
+# WAV 编解码
+hound = "3.5"
+# 多格式编码
+symphonia = { version = "0.5", features = ["mp3", "flac", "ogg"] }
+symphonia-bundle-mp3 = "0.5"
+# 时间处理
+chrono = "0.4"
+# 异步与基础工具
+tokio = { version = "1.0", features = ["rt-multi-thread"] }
+std-ext = "0.1"
