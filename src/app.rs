@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crossbeam_channel::{bounded, Receiver, Sender};
 use eframe::egui;
-use log::{error, info, warn};
+use tracing::{error, info, warn};
 
 use crate::audio::device::{get_default_input_device, get_default_output_device};
 use crate::audio::microphone::MicrophoneCapture;

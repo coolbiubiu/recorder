@@ -1,6 +1,6 @@
 use cpal::traits::{DeviceTrait, HostTrait};
 use cpal::{Device, Host, SupportedStreamConfigRange};
-use log::{info, warn};
+use tracing::{info, warn};
 
 pub fn get_host() -> Host {
     cpal::default_host()
@@ -31,11 +31,25 @@ pub fn list_output_devices() -> Vec<Device> {
 pub fn get_default_input_device() -> Option<Device> {
     let host = get_host();
     host.default_input_device()
+        .filter(|d| {
+            let name = d.name().unwrap_or_default();
+            !name.contains("monitor")
+        })
+        .or_else(|| {
+            warn!("Default input device not found or is monitor, trying first available device");
+            list_input_devices().into_iter().find(|d| {
+                let name = d.name().unwrap_or_default();
+                !name.contains("monitor")
+            })
+        })
 }
 
 pub fn get_default_output_device() -> Option<Device> {
     let host = get_host();
-    host.default_output_device()
+    host.default_output_device().or_else(|| {
+        warn!("Default output device not found, trying first available device");
+        list_output_devices().into_iter().next()
+    })
 }
 
 pub fn device_name(device: &Device) -> String {

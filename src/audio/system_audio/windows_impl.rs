@@ -1,7 +1,7 @@
 use cpal::traits::{DeviceTrait, StreamTrait};
 use cpal::{Device, Stream};
 use crossbeam_channel::{bounded, Receiver, Sender};
-use log::{error, info};
+use tracing::{error, info};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub struct SystemAudioCapture {

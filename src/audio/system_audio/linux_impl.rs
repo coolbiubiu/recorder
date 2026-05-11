@@ -1,7 +1,7 @@
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{Device, Stream, SupportedStreamConfigRange};
 use crossbeam_channel::{bounded, Receiver, Sender};
-use log::{error, info, warn};
+use tracing::{error, info, warn};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub struct SystemAudioCapture {
@@ -15,10 +15,10 @@ pub struct SystemAudioCapture {
 fn get_pulse_monitor_device() -> Option<(Device, cpal::StreamConfig)> {
     let host = cpal::default_host();
 
-    let devices = match host.output_devices() {
+    let devices = match host.input_devices() {
         Ok(d) => d,
         Err(e) => {
-            warn!("Failed to get output devices: {}", e);
+            warn!("Failed to get input devices for monitor search: {}", e);
             return None;
         }
     };
@@ -52,6 +52,7 @@ fn get_pulse_monitor_device() -> Option<(Device, cpal::StreamConfig)> {
         }
     }
 
+    warn!("No PulseAudio monitor device found");
     None
 }
 
@@ -127,6 +128,16 @@ impl SystemAudioCapture {
 
     pub fn sample_rate(&self) -> u32 {
         self.sample_rate
+    }
+}
+
+impl Drop for SystemAudioCapture {
+    fn drop(&mut self) {
+        self.running.store(false, Ordering::SeqCst);
+        if let Some(stream) = self.stream.take() {
+            drop(stream);
+        }
+        info!("System audio capture dropped");
     }
 }
 

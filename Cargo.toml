@@ -31,8 +31,8 @@ ron = "0.8"
 quanta = "0.12"
 anyhow = "1.0"
 thiserror = "1.0"
-log = "0.4"
-simplelog = "0.12"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 dirs = "5.0"
 chrono = { version = "0.4", features = ["serde"] }
 open = "5.0"

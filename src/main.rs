@@ -5,13 +5,14 @@ mod app;
 mod audio;
 mod config;
 mod encoder;
+mod error;
 mod pipeline;
 mod state;
 
 use app::LiteRecordApp;
 use config::Config;
-use log::info;
-use simplelog::{ColorChoice, Config as LogConfig, LevelFilter, TermLogger, TerminalMode};
+use tracing::info;
+use tracing_subscriber::{fmt, EnvFilter};
 
 fn setup_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
@@ -38,13 +39,18 @@ fn setup_fonts(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
+fn init_logging() {
+    fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .with_file(true)
+        .with_line_number(true)
+        .init();
+}
+
 fn main() -> anyhow::Result<()> {
-    TermLogger::init(
-        LevelFilter::Info,
-        LogConfig::default(),
-        TerminalMode::Mixed,
-        ColorChoice::Auto,
-    )?;
+    init_logging();
 
     info!("LiteRecord starting...");
 

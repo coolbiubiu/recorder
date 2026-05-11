@@ -1,4 +1,4 @@
-use log::info;
+use tracing::info;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub struct AudioMixer {

@@ -1,7 +1,7 @@
 use cpal::traits::{DeviceTrait, StreamTrait};
 use cpal::{Device, SampleFormat, Stream};
 use crossbeam_channel::{bounded, Receiver, Sender};
-use log::{error, info};
+use tracing::{error, info};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::audio::device::find_best_config;
@@ -86,6 +86,16 @@ impl MicrophoneCapture {
 
     pub fn sample_rate(&self) -> u32 {
         self.sample_rate
+    }
+}
+
+impl Drop for MicrophoneCapture {
+    fn drop(&mut self) {
+        self.running.store(false, Ordering::SeqCst);
+        if let Some(stream) = self.stream.take() {
+            drop(stream);
+        }
+        info!("Microphone capture dropped");
     }
 }
 
